@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Next Digital Shop</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            color: #333;
+        }
+
+        header {
+            background: #232f3e;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        section {
+            background: white;
+            max-width: 700px;
+            margin: 25px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #ff9900;
+            color: #232f3e;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #e88b00;
+        }
+
+        .resultado {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f4f6f9;
+            border-radius: 5px;
+            white-space: pre-line;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Next Digital Shop</h1>
+        <p>Tu tienda online de tecnología</p>
+    </header>
+
+    <section>
+        <h2>Crear un pedido</h2>
+
+        <form id="formPedido">
+            <label>Selecciona un producto:</label>
+            <select id="producto">
+                <option value="Auriculares">Auriculares - 25 €</option>
+                <option value="Teclado">Teclado - 40 €</option>
+                <option value="Ratón">Ratón - 15 €</option>
+                <option value="Monitor">Monitor - 150 €</option>
+            </select>
+
+            <label>Cantidad:</label>
+            <input type="number" id="cantidad"
+                   min="1" max="100" value="1" required>
+
+            <button type="submit">Crear pedido</button>
+        </form>
+
+        <div id="confirmacion" class="resultado"></div>
+    </section>
+
+    <section>
+        <h2>Consultar estado del pedido</h2>
+
+        <label>Número de pedido:</label>
+        <input type="text" id="numeroPedido"
+               placeholder="Introduce tu número de pedido">
+
+        <button onclick="consultarPedido()">
+            Consultar estado
+        </button>
+
+        <div id="resultado" class="resultado"></div>
+    </section>
+
+    <footer>
+        Práctica final AWS - Next Digital UPM
+    </footer>
+
+    <script>
+        const pedidos = JSON.parse(
+            localStorage.getItem("pedidos") || "[]"
+        );
+
+        const precios = {
+            "Auriculares": 25,
+            "Teclado": 40,
+            "Ratón": 15,
+            "Monitor": 150
+        };
+
+        document.getElementById("formPedido")
+            .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const producto =
+                document.getElementById("producto").value;
+
+            const cantidad = Number(
+                document.getElementById("cantidad").value
+            );
+
+            const pedido = {
+                id: "PED-" + Date.now(),
+                producto: producto,
+                cantidad: cantidad,
+                total: precios[producto] * cantidad,
+                estado: "Pendiente de preparación"
+            };
+
+            pedidos.push(pedido);
+
+            localStorage.setItem(
+                "pedidos", JSON.stringify(pedidos)
+            );
+
+            document.getElementById("confirmacion")
+                .textContent =
+                "¡Pedido creado correctamente!\n" +
+                "Número: " + pedido.id + "\n" +
+                "Total: " + pedido.total + " €";
+
+            document.getElementById("numeroPedido")
+                .value = pedido.id;
+        });
+
+        function consultarPedido() {
+
+            const numero = document.getElementById(
+                "numeroPedido"
+            ).value.trim();
+
+            const pedido = pedidos.find(
+                p => p.id === numero
+            );
+
+            if (pedido) {
+                document.getElementById("resultado")
+                    .textContent =
+                    "Pedido: " + pedido.id + "\n" +
+                    "Producto: " + pedido.producto + "\n" +
+                    "Cantidad: " + pedido.cantidad + "\n" +
+                    "Total: " + pedido.total + " €\n" +
+                    "Estado: " + pedido.estado;
+            } else {
+                document.getElementById("resultado")
+                    .textContent = "Pedido no encontrado.";
+            }
+        }
+    </script>
+
+</body>
+</html>
